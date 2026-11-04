@@ -1,12 +1,14 @@
 from django.urls import path
 
-from . import lesson_views, views
+from . import day_views, lesson_views, views
 
 app_name = "timetable"
 
 urlpatterns = [
     path("", views.week_view, name="week"),
     path("week/<str:day>/", views.week_view, name="week_at"),
+    path("day/", day_views.day_view, name="day"),
+    path("day/<str:day>/", day_views.day_view, name="day_at"),
     path("lessons/", lesson_views.lesson_list, name="lesson_list"),
     path("semesters/<int:semester_id>/lessons/",
          lesson_views.lesson_list, name="lesson_list_for"),

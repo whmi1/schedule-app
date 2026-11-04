@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load l10n %}
+
+{% block title %}{{ date|date:"j E" }} — Расписание{% endblock %}
+
+{% block content %}
+<div class="view-switch">
+  <a href="{% url 'timetable:week_at' monday|date:'Y-m-d' %}">Список</a>
+  <a class="active" href="{% url 'timetable:day_at' date|date:'Y-m-d' %}">День</a>
+</div>
+
+<nav class="week-nav">
+  <a class="btn btn-icon" href="{% url 'timetable:day_at' prev_week_day|date:'Y-m-d' %}" aria-label="Предыдущая неделя">‹</a>
+  <div class="week-title">
+    <div>{{ monday|date:"F Y" }}</div>
+    {% if week_type_label %}
+      <span class="badge badge-{{ week_type }}">{{ week_type_label }}</span>
+    {% endif %}
+  </div>
+  <a class="btn btn-icon" href="{% url 'timetable:day_at' next_week_day|date:'Y-m-d' %}" aria-label="Следующая неделя">›</a>
+</nav>
+
+<div class="day-strip">
+  {% for d in week_days %}
+    <a class="day-chip{% if d.is_selected %} selected{% endif %}{% if d.is_today %} today{% endif %}"
+       href="{% url 'timetable:day_at' d.date|date:'Y-m-d' %}">
+      <span class="dow">{{ d.short }}</span>
+      <span class="num">{{ d.date|date:"j" }}</span>
+      <span class="dot{% if not d.has_lessons %} dot-empty{% endif %}"></span>
+    </a>
+  {% endfor %}
+</div>
+
+<h2 class="day-heading">{{ date|date:"l, j E" }}</h2>
+{% if not blocks %}
+  <p class="muted">Занятий нет</p>
+{% endif %}
+{% if not is_today %}
+  <p><a href="{% url 'timetable:day' %}">К сегодняшнему дню</a></p>
+{% endif %}
+
+{% localize off %}
+<div id="swipe-area"
+     class="timeline"
+     style="height: calc(var(--ppm) * {{ total_minutes }}px);"
+     data-prev="{% url 'timetable:day_at' prev_day|date:'Y-m-d' %}"
+     data-next="{% url 'timetable:day_at' next_day|date:'Y-m-d' %}">
+
+  {% for h in hours %}
+    <div class="hour" style="top: calc(var(--ppm) * {{ h.offset }}px);"><span>{{ h.label }}</span></div>
+  {% endfor %}
+
+  {% for b in blocks %}
+    <a class="event dept-{{ b.color }}{% if b.occ.is_changed %} event-changed{% endif %}"
+       href="{% url 'timetable:lesson_edit' b.occ.lesson.id %}"
+       style="top: calc(var(--ppm) * {{ b.top }}px);
+              height: calc(var(--ppm) * {{ b.height }}px - 2px);
+              left: {{ b.left_pct }}%;
+              width: calc({{ b.width_pct }}% - 4px);">
+      <div class="event-title">
+        {{ b.occ.lesson.group }}{% if b.occ.lesson.lesson_type %} · {{ b.occ.lesson.lesson_type }}{% endif %}
+      </div>
+      <div>{{ b.occ.start_time|time:"H:i" }}–{{ b.occ.end_time|time:"H:i" }} · корп. {{ b.occ.building }}, ауд. {{ b.occ.room }}</div>
+      <div class="event-meta">{{ b.occ.lesson.department.name }}</div>
+      {% if b.occ.date != b.occ.original_date %}
+        <div class="event-meta">Перенесено с {{ b.occ.original_date|date:"j E" }}</div>
+      {% endif %}
+    </a>
+  {% endfor %}
+
+  {% if now_offset is not None %}
+    <div class="now-line" style="top: calc(var(--ppm) * {{ now_offset }}px);"></div>
+  {% endif %}
+</div>
+{% endlocalize %}
+
+<script>
+  // Свайп влево — следующий день, вправо — предыдущий.
+  (function () {
+    var area = document.getElementById("swipe-area");
+    var x0 = null, y0 = null;
+    area.addEventListener("touchstart", function (e) {
+      x0 = e.touches[0].clientX;
+      y0 = e.touches[0].clientY;
+    }, { passive: true });
+    area.addEventListener("touchend", function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0;
+      var dy = e.changedTouches[0].clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        location.href = dx < 0 ? area.dataset.next : area.dataset.prev;
+      }
+    }, { passive: true });
+  })();
+</script>
+{% endblock %}

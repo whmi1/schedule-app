@@ -1,6 +1,11 @@
 {% extends "base.html" %}
 
 {% block content %}
+<div class="view-switch">
+  <a class="active" href="{% url 'timetable:week_at' monday|date:'Y-m-d' %}">Список</a>
+  <a href="{% if is_current_week %}{% url 'timetable:day' %}{% else %}{% url 'timetable:day_at' monday|date:'Y-m-d' %}{% endif %}">День</a>
+</div>
+
 <nav class="week-nav">
   <a class="btn btn-icon" href="{% url 'timetable:week_at' prev_monday|date:'Y-m-d' %}" aria-label="Предыдущая неделя">‹</a>
   <div class="week-title">

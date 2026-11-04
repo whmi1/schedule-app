@@ -8,13 +8,16 @@
   <title>{% block title %}Расписание{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <link rel="stylesheet" href="{% static 'css/forms.css' %}">
+  <link rel="stylesheet" href="{% static 'css/day.css' %}">
 </head>
 <body>
   {% if user.is_authenticated %}
   <header class="topbar">
     <nav class="nav">
-      <a href="{% url 'timetable:week' %}"{% if request.resolver_match.url_name == 'week' or request.resolver_match.url_name == 'week_at' %} class="active"{% endif %}>Неделя</a>
-      <a href="{% url 'timetable:lesson_list' %}"{% if 'lesson' in request.resolver_match.url_name %} class="active"{% endif %}>Расписание</a>
+      {% with name=request.resolver_match.url_name %}
+      <a href="{% url 'timetable:week' %}"{% if name == 'week' or name == 'week_at' or name == 'day' or name == 'day_at' %} class="active"{% endif %}>Неделя</a>
+      <a href="{% url 'timetable:lesson_list' %}"{% if 'lesson' in name %} class="active"{% endif %}>Расписание</a>
+      {% endwith %}
     </nav>
     <form method="post" action="{% url 'logout' %}">
       {% csrf_token %}

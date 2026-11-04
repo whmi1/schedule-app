@@ -1,0 +1,133 @@
+:root { --ppm: 1.1; } /* пикселей на минуту: пара 90 мин ≈ 100px */
+
+/* Переключатель «Список / День» */
+.view-switch {
+  display: flex;
+  padding: 3px;
+  margin-bottom: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.view-switch a {
+  flex: 1;
+  padding: 8px 0;
+  text-align: center;
+  border-radius: 9px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.view-switch a.active { background: var(--primary); color: #fff; }
+
+/* Полоса дней недели */
+.day-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin-bottom: 12px;
+}
+.day-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 0 6px;
+  color: var(--text);
+}
+.day-chip .dow { font-size: 12px; color: var(--muted); }
+.day-chip .num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.day-chip.today .num { color: var(--changed); }
+.day-chip.selected .num { background: var(--text); color: var(--bg); }
+.day-chip.selected.today .num { background: var(--changed); color: #fff; }
+.day-chip .dot {
+  width: 5px;
+  height: 5px;
+  margin-top: 3px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.day-chip .dot-empty { visibility: hidden; }
+
+.day-heading { font-size: 17px; margin: 0 0 8px; }
+.day-heading::first-letter { text-transform: uppercase; }
+
+/* Шкала времени */
+.timeline {
+  position: relative;
+  margin: 12px 0 0 48px;
+  border-left: 1px solid var(--border);
+  touch-action: pan-y; /* вертикальная прокрутка остаётся, горизонтальные жесты — наши */
+}
+.hour {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--border);
+}
+.hour span {
+  position: absolute;
+  left: -48px;
+  top: -9px;
+  width: 42px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Блок занятия */
+.event {
+  --ev: var(--primary);
+  position: absolute;
+  margin-left: 2px;
+  padding: 4px 6px;
+  overflow: hidden;
+  border-left: 3px solid var(--ev);
+  border-radius: 6px;
+  background: rgba(37, 99, 235, 0.12); /* запасной вариант для старых iOS */
+  background: color-mix(in srgb, var(--ev) 14%, var(--surface));
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.25;
+}
+.event:active { opacity: 0.7; }
+.event-title { font-weight: 600; }
+.event-meta { color: var(--muted); }
+
+/* Цвета кафедр */
+.dept-0 { --ev: #2563eb; }
+.dept-1 { --ev: #16a34a; }
+.dept-2 { --ev: #9333ea; }
+.dept-3 { --ev: #0891b2; }
+.dept-4 { --ev: #ca8a04; }
+.event-changed { --ev: var(--changed); }
+
+/* Линия текущего времени */
+.now-line {
+  position: absolute;
+  left: -5px;
+  right: 0;
+  height: 2px;
+  background: var(--changed);
+  z-index: 2;
+  pointer-events: none;
+}
+.now-line::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--changed);
+}
