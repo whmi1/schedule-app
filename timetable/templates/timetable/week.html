@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav class="week-nav">
+  <a class="btn btn-icon" href="{% url 'timetable:week_at' prev_monday|date:'Y-m-d' %}" aria-label="Предыдущая неделя">‹</a>
+  <div class="week-title">
+    <div>{{ monday|date:"j E" }} – {{ sunday|date:"j E Y" }}</div>
+    {% if week_type_label %}
+      <span class="badge badge-{{ week_type }}">{{ week_type_label }}</span>
+    {% endif %}
+  </div>
+  <a class="btn btn-icon" href="{% url 'timetable:week_at' next_monday|date:'Y-m-d' %}" aria-label="Следующая неделя">›</a>
+</nav>
+
+{% if not is_current_week %}
+  <p class="center"><a href="{% url 'timetable:week' %}">К текущей неделе</a></p>
+{% endif %}
+
+{% for day in days %}
+<section class="day{% if day.is_today %} day-today{% endif %}">
+  <h2>{{ day.date|date:"l, j E" }}</h2>
+  {% for occ in day.occurrences %}
+    <article class="lesson{% if occ.is_changed %} lesson-changed{% endif %}">
+      <div class="lesson-time">
+        {{ occ.start_time|time:"H:i" }}<br>{{ occ.end_time|time:"H:i" }}
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-group">
+          {{ occ.lesson.group }}{% if occ.lesson.lesson_type %} · {{ occ.lesson.lesson_type }}{% endif %}
+        </div>
+        <div class="lesson-place">Корпус {{ occ.building }}, ауд. {{ occ.room }}</div>
+        <div class="lesson-dept">{{ occ.lesson.department.name }}</div>
+        {% if occ.date != occ.original_date %}
+          <div class="lesson-note">Перенесено с {{ occ.original_date|date:"j E" }}</div>
+        {% elif occ.is_changed %}
+          <div class="lesson-note">Изменено</div>
+        {% endif %}
+      </div>
+    </article>
+  {% empty %}
+    <p class="muted">Занятий нет</p>
+  {% endfor %}
+</section>
+{% endfor %}
+{% endblock %}

@@ -1,11 +1,18 @@
+import datetime as dt
 import secrets
+from collections import defaultdict
 
+from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
 
 from .ics import build_daily_calendar, build_department_calendar
-from .models import AppSettings, Department
+from .models import AppSettings, Department, WeekType
+from .queries import monday_of, occurrences_between, week_type_for_week
 
+
+# ---------- ICS-фиды ----------
 
 def _check_token(token: str) -> None:
     expected = AppSettings.load().feed_token
@@ -32,3 +39,51 @@ def department_feed(request, token: str, slug: str):
 def daily_feed(request, token: str):
     _check_token(token)
     return _ics_response(build_daily_calendar(), "daily.ics")
+
+
+# ---------- Интерфейс ----------
+
+@login_required
+def week_view(request, day: str | None = None):
+    today = timezone.localdate()
+    if day:
+        try:
+            target = dt.date.fromisoformat(day)
+        except ValueError:
+            raise Http404
+    else:
+        target = today
+
+    monday = monday_of(target)
+    sunday = monday + dt.timedelta(days=6)
+
+    by_date = defaultdict(list)
+    for occ in occurrences_between(monday, sunday):
+        by_date[occ.date].append(occ)
+
+    days = []
+    for offset in range(7):
+        date = monday + dt.timedelta(days=offset)
+        items = by_date.get(date, [])
+        # Воскресенье показываем, только если на него что-то перенесли.
+        if offset == 6 and not items:
+            continue
+        days.append({"date": date, "occurrences": items,
+                    "is_today": date == today})
+
+    week_type = week_type_for_week(monday)
+
+    return render(
+        request,
+        "timetable/week.html",
+        {
+            "monday": monday,
+            "sunday": sunday,
+            "days": days,
+            "week_type": week_type,
+            "week_type_label": WeekType(week_type).label if week_type else None,
+            "prev_monday": monday - dt.timedelta(days=7),
+            "next_monday": monday + dt.timedelta(days=7),
+            "is_current_week": monday == monday_of(today),
+        },
+    )
