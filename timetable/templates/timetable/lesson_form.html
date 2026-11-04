@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<p><a href="{% url 'timetable:lesson_list_for' semester.id %}">‹ К расписанию</a></p>
+<h1 class="page-title">{{ title }}</h1>
+<p class="muted">{{ semester }}</p>
+
+{% if no_departments %}
+  <div class="message message-error">
+    Сначала добавьте хотя бы одну кафедру в <a href="{% url 'admin:timetable_department_add' %}">админке</a>.
+  </div>
+{% endif %}
+
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    {% for error in form.non_field_errors %}
+      <div class="message message-error">{{ error }}</div>
+    {% endfor %}
+  {% endif %}
+
+  {% for field in form %}
+    <div class="field{% if field.errors %} field-has-error{% endif %}">
+      {{ field.label_tag }}
+      {{ field }}
+      {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+      {% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}
+    </div>
+  {% endfor %}
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+    {% if lesson %}
+      <a class="btn" href="{% url 'timetable:lesson_create' semester.id %}?copy={{ lesson.id }}">Копия</a>
+      <a class="btn btn-danger" href="{% url 'timetable:lesson_delete' lesson.id %}">Удалить</a>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}

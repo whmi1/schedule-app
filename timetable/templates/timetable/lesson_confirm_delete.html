@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Удаление занятия{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Удалить занятие?</h1>
+<div class="card">
+  <p>
+    <strong>{{ lesson.get_weekday_display }}, {{ lesson.start_time|time:"H:i" }}–{{ lesson.end_time|time:"H:i" }}</strong><br>
+    {{ lesson.group }}, корпус {{ lesson.building }}, ауд. {{ lesson.room }}<br>
+    <span class="muted">{{ lesson.department.name }} · {{ lesson.get_week_type_display }}</span>
+  </p>
+  <p class="muted">
+    Занятие пропадёт из календаря за весь семестр, включая прошедшие даты.
+  </p>
+</div>
+<form method="post" class="form-actions">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-danger">Удалить</button>
+  <a class="btn" href="{% url 'timetable:lesson_edit' lesson.id %}">Отмена</a>
+</form>
+{% endblock %}

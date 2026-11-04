@@ -7,11 +7,15 @@
   <meta name="theme-color" content="#2563eb">
   <title>{% block title %}Расписание{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/forms.css' %}">
 </head>
 <body>
   {% if user.is_authenticated %}
   <header class="topbar">
-    <a class="brand" href="{% url 'timetable:week' %}">Расписание</a>
+    <nav class="nav">
+      <a href="{% url 'timetable:week' %}"{% if request.resolver_match.url_name == 'week' or request.resolver_match.url_name == 'week_at' %} class="active"{% endif %}>Неделя</a>
+      <a href="{% url 'timetable:lesson_list' %}"{% if 'lesson' in request.resolver_match.url_name %} class="active"{% endif %}>Расписание</a>
+    </nav>
     <form method="post" action="{% url 'logout' %}">
       {% csrf_token %}
       <button type="submit" class="link-button">Выйти</button>
@@ -19,6 +23,11 @@
   </header>
   {% endif %}
   <main class="container">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="message message-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
     {% block content %}{% endblock %}
   </main>
 </body>

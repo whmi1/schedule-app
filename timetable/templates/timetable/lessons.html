@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Шаблон расписания{% endblock %}
+
+{% block content %}
+{% if not semester %}
+  <div class="card">
+    <p>Семестр пока не создан.</p>
+    <p><a href="{% url 'admin:timetable_semester_add' %}">Создать семестр в админке</a></p>
+  </div>
+{% else %}
+  <div class="toolbar">
+    <select class="select" aria-label="Семестр" onchange="location.href = this.value">
+      {% for s in semesters %}
+        <option value="{% url 'timetable:lesson_list_for' s.id %}"{% if s.id == semester.id %} selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <a class="btn btn-primary" href="{% url 'timetable:lesson_create' semester.id %}">+ Занятие</a>
+  </div>
+  <p class="muted">{{ semester.start_date|date:"j E Y" }} – {{ semester.end_date|date:"j E Y" }}</p>
+
+  {% for day in by_weekday %}
+    <section class="day">
+      <h2>{{ day.label }}</h2>
+      {% for lesson in day.lessons %}
+        <a class="lesson lesson-link" href="{% url 'timetable:lesson_edit' lesson.id %}">
+          <div class="lesson-time">
+            {{ lesson.start_time|time:"H:i" }}<br>{{ lesson.end_time|time:"H:i" }}
+          </div>
+          <div class="lesson-body">
+            <div class="lesson-group">
+              {{ lesson.group }}{% if lesson.lesson_type %} · {{ lesson.lesson_type }}{% endif %}
+            </div>
+            <div class="lesson-place">Корпус {{ lesson.building }}, ауд. {{ lesson.room }}</div>
+            <div class="lesson-dept">{{ lesson.department.name }}</div>
+            {% if lesson.week_type != "every" %}
+              <span class="badge badge-{{ lesson.week_type }}">{{ lesson.get_week_type_display }}</span>
+            {% endif %}
+            {% if lesson.valid_from or lesson.valid_to %}
+              <div class="lesson-note">
+                Действует{% if lesson.valid_from %} с {{ lesson.valid_from|date:"j E" }}{% endif %}{% if lesson.valid_to %} по {{ lesson.valid_to|date:"j E" }}{% endif %}
+              </div>
+            {% endif %}
+          </div>
+        </a>
+      {% empty %}
+        <p class="muted">Занятий нет</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+{% endif %}
+{% endblock %}

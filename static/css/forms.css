@@ -1,0 +1,77 @@
+/* Навигация */
+.nav { display: flex; gap: 16px; }
+.nav a { color: var(--muted); font-weight: 500; }
+.nav a.active { color: var(--text); font-weight: 600; }
+
+/* Общие блоки */
+.page-title { font-size: 22px; margin: 4px 0; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.toolbar .select { flex: 1; min-width: 0; }
+
+/* Сообщения */
+.message {
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.message-success { border-color: #16a34a; }
+.message-error { border-color: var(--changed); color: var(--changed); }
+
+/* Формы */
+.form { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
+
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-weight: 500; }
+
+.field input,
+.field select,
+.field textarea,
+.select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* меньше 16px — и iPhone будет зумить страницу при фокусе */
+}
+.field textarea { min-height: 72px; resize: vertical; }
+.field-has-error input,
+.field-has-error select,
+.field-has-error textarea { border-color: var(--changed); }
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.btn-danger {
+  background: var(--surface);
+  border-color: var(--changed);
+  color: var(--changed);
+}
+
+/* Карточка занятия как ссылка */
+.lesson-link { color: inherit; }
+.lesson-link:active { opacity: 0.6; }
+.lesson-link .badge { margin-top: 4px; }
