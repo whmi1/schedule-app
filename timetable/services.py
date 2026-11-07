@@ -10,6 +10,10 @@
    дату, время, корпус или аудиторию.
 5. К занятию подставляется примечание к его исходной дате, если оно есть.
 
+С include_cancelled=True отменённые занятия тоже возвращаются, с флагом
+is_cancelled — это нужно интерфейсу, чтобы показать их перечёркнутыми
+и дать вернуть. Фиды календаря вызывают генератор без этого флага.
+
 Тип недели всегда считается по исходной дате: если среду перенесли на субботу,
 в субботу пройдут занятия той недели, к которой относилась среда.
 """
@@ -34,6 +38,8 @@ class Occurrence:
     room: str
     is_changed: bool
     note: str = ""
+    is_cancelled: bool = False
+    reason: str = ""
 
     @property
     def uid(self) -> str:
@@ -63,6 +69,7 @@ def build_occurrences(
     semester: Semester,
     start: dt.date | None = None,
     end: dt.date | None = None,
+    include_cancelled: bool = False,
 ) -> list[Occurrence]:
     """Все занятия семестра, итоговая дата которых попадает в [start, end]."""
     start = start or semester.start_date
@@ -92,10 +99,14 @@ def build_occurrences(
     # в запрошенный период с даты, которая лежит за его пределами.
     for source_day in daterange(semester.start_date, semester.end_date):
         day_override = day_overrides.get(source_day)
-        if day_override and day_override.action == DayOverride.Action.CANCEL:
+        day_cancelled = bool(
+            day_override and day_override.action == DayOverride.Action.CANCEL)
+        if day_cancelled and not include_cancelled:
             continue
 
-        target_day = day_override.target_date if day_override else source_day
+        day_moved = bool(day_override and day_override.action ==
+                         DayOverride.Action.MOVE)
+        target_day = day_override.target_date if day_moved else source_day
         week_type = year.week_type_for(source_day)
 
         for lesson in lessons_by_weekday.get(source_day.weekday(), []):
@@ -103,21 +114,27 @@ def build_occurrences(
                 continue
 
             override = lesson_overrides.get((lesson.pk, source_day))
-            if override and override.action == LessonOverride.Action.CANCEL:
+            lesson_cancelled = bool(
+                override and override.action == LessonOverride.Action.CANCEL)
+            is_cancelled = day_cancelled or lesson_cancelled
+            if is_cancelled and not include_cancelled:
                 continue
 
             occ_date = target_day
             start_time, end_time = lesson.start_time, lesson.end_time
             building, room = lesson.building, lesson.room
-            is_changed = day_override is not None
+            is_changed = day_moved
+            reason = day_override.reason if day_override else ""
 
             if override:
-                occ_date = override.new_date or occ_date
-                start_time = override.new_start_time or start_time
-                end_time = override.new_end_time or end_time
-                building = override.new_building or building
-                room = override.new_room or room
-                is_changed = True
+                reason = override.reason or reason
+                if override.action == LessonOverride.Action.CHANGE:
+                    occ_date = override.new_date or occ_date
+                    start_time = override.new_start_time or start_time
+                    end_time = override.new_end_time or end_time
+                    building = override.new_building or building
+                    room = override.new_room or room
+                    is_changed = True
 
             if start <= occ_date <= end:
                 result.append(
@@ -131,6 +148,8 @@ def build_occurrences(
                         room=room,
                         is_changed=is_changed,
                         note=notes.get((lesson.pk, source_day), ""),
+                        is_cancelled=is_cancelled,
+                        reason=reason,
                     )
                 )
 

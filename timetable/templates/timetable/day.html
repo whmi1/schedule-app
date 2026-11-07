@@ -31,8 +31,15 @@
   {% endfor %}
 </div>
 
-<h2 class="day-heading">{{ date|date:"l, j E" }}</h2>
-{% if not blocks %}
+<div class="day-head">
+  <h2 class="day-heading">{{ date|date:"l, j E" }}</h2>
+  <a class="day-action" href="{% url 'timetable:day_override' date|date:'Y-m-d' %}">Изменить день</a>
+</div>
+
+{% if day_override %}
+  <div class="day-banner">{% if day_override.action == "cancel" %}День отменён{% else %}Занятия перенесены на {{ day_override.target_date|date:"j E" }}{% endif %}{% if day_override.reason %} — {{ day_override.reason }}{% endif %}</div>
+{% endif %}
+{% if not blocks and not day_override %}
   <p class="muted">Занятий нет</p>
 {% endif %}
 {% if not is_today %}
@@ -51,7 +58,7 @@
   {% endfor %}
 
   {% for b in blocks %}
-    <a class="event dept-{{ b.color }}{% if b.occ.is_changed %} event-changed{% endif %}"
+    <a class="event dept-{{ b.color }}{% if b.occ.is_changed %} event-changed{% endif %}{% if b.occ.is_cancelled %} event-cancelled{% endif %}"
        data-sheet
        href="{% url 'timetable:occurrence' b.occ.lesson.id b.occ.original_date|date:'Y-m-d' %}?next={{ request.path|urlencode }}"
        style="top: calc(var(--ppm) * {{ b.top }}px);
@@ -63,7 +70,9 @@
       </div>
       <div>{{ b.occ.start_time|time:"H:i" }}–{{ b.occ.end_time|time:"H:i" }} · корп. {{ b.occ.building }}, ауд. {{ b.occ.room }}</div>
       <div class="event-meta">{{ b.occ.lesson.department.name }}</div>
-      {% if b.occ.date != b.occ.original_date %}
+      {% if b.occ.is_cancelled %}
+        <div class="event-meta">Отменено{% if b.occ.reason %}: {{ b.occ.reason }}{% endif %}</div>
+      {% elif b.occ.date != b.occ.original_date %}
         <div class="event-meta">Перенесено с {{ b.occ.original_date|date:"j E" }}</div>
       {% endif %}
     </a>

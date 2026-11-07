@@ -1,5 +1,5 @@
 <div class="occ">
-  <div class="occ-title">
+  <div class="occ-title{% if occ.is_cancelled %} occ-title-cancelled{% endif %}">
     {{ occ.lesson.group }}{% if occ.lesson.lesson_type %} · {{ occ.lesson.lesson_type }}{% endif %}
   </div>
   <div class="occ-row"><strong>{{ occ.date|date:"l, j E" }}</strong>, {{ occ.start_time|time:"H:i" }}–{{ occ.end_time|time:"H:i" }}</div>
@@ -9,10 +9,12 @@
     <span class="badge badge-{{ week_type }}">{{ week_type_label }}</span>
   </div>
 
-  {% if occ.date != occ.original_date %}
-    <div class="occ-row lesson-note">Перенесено с {{ occ.original_date|date:"j E" }}</div>
+  {% if occ.is_cancelled %}
+    <div class="occ-row cancelled-label">Отменено{% if occ.reason %}: {{ occ.reason }}{% endif %}</div>
+  {% elif occ.date != occ.original_date %}
+    <div class="occ-row lesson-note">Перенесено с {{ occ.original_date|date:"j E" }}{% if occ.reason %} — {{ occ.reason }}{% endif %}</div>
   {% elif occ.is_changed %}
-    <div class="occ-row lesson-note">Изменено относительно основного расписания</div>
+    <div class="occ-row lesson-note">Изменено относительно основного расписания{% if occ.reason %} — {{ occ.reason }}{% endif %}</div>
   {% endif %}
 
   {% if occ.lesson.note %}
@@ -33,8 +35,41 @@
       <small class="muted">Чтобы удалить примечание, очистите поле и сохраните.</small>
     </div>
     <div class="form-actions">
-      <button type="submit" class="btn btn-primary">Сохранить</button>
-      <a class="btn" href="{% url 'timetable:lesson_edit' occ.lesson.id %}">Изменить в шаблоне</a>
+      <button type="submit" class="btn btn-primary">Сохранить примечание</button>
     </div>
   </form>
+
+  <div class="occ-section">
+    <h3>Это занятие</h3>
+    {% if day_override and day_override.action == "cancel" %}
+      <p class="muted">Отменены все занятия этого дня.</p>
+      <a class="btn" href="{% url 'timetable:day_override' occ.original_date|date:'Y-m-d' %}">Настроить день</a>
+    {% elif lesson_override %}
+      <div class="form-actions">
+        {% if lesson_override.action == "change" %}
+          <a class="btn" href="{% url 'timetable:occurrence_change' occ.lesson.id occ.original_date|date:'Y-m-d' %}?next={{ next_url|urlencode }}">Изменить ещё</a>
+        {% endif %}
+        <form method="post" action="{% url 'timetable:occurrence_restore' occ.lesson.id occ.original_date|date:'Y-m-d' %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next_url }}">
+          <button type="submit" class="btn">Вернуть как по расписанию</button>
+        </form>
+      </div>
+    {% else %}
+      <div class="form-actions">
+        <a class="btn" href="{% url 'timetable:occurrence_change' occ.lesson.id occ.original_date|date:'Y-m-d' %}?next={{ next_url|urlencode }}">Перенести / изменить</a>
+      </div>
+      <form method="post" class="inline-form"
+            action="{% url 'timetable:occurrence_cancel' occ.lesson.id occ.original_date|date:'Y-m-d' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next_url }}">
+        <input type="text" name="reason" maxlength="200" placeholder="Причина отмены (необязательно)">
+        <button type="submit" class="btn btn-danger">Отменить занятие</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <div class="occ-section">
+    <a href="{% url 'timetable:lesson_edit' occ.lesson.id %}">Изменить в шаблоне (для всего семестра)</a>
+  </div>
 </div>

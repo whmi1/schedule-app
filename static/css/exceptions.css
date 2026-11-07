@@ -1,0 +1,68 @@
+/* Заголовок дня с действием «Изменить день» */
+.day-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.day-head h2 { margin: 0 0 8px; }
+.day-action { font-size: 14px; white-space: nowrap; }
+
+/* Плашка исключения дня */
+.day-banner {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(220, 38, 38, 0.1);
+  color: var(--changed);
+  font-size: 14px;
+}
+
+/* Отменённые занятия */
+.lesson-cancelled .lesson-time,
+.lesson-cancelled .lesson-group,
+.lesson-cancelled .lesson-place {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.event-cancelled { --ev: var(--muted); opacity: 0.5; }
+.event-cancelled .event-title { text-decoration: line-through; }
+.occ-title-cancelled { text-decoration: line-through; color: var(--muted); }
+.cancelled-label { color: var(--changed); font-weight: 600; }
+
+/* Форма отмены в карточке */
+.inline-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+.inline-form input[type="text"] {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+
+/* Радиокнопки в формах: не растягивать как текстовые поля */
+.field input[type="radio"] {
+  width: auto;
+  min-height: auto;
+  margin: 0 8px 0 0;
+}
+.field label:has(input[type="radio"]) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 400;
+}
+
+/* Прочее */
+.page-title::first-letter { text-transform: uppercase; }
+.card-title { margin: 0 0 6px; font-size: 15px; }
+.plain-list { margin: 0; padding-left: 18px; }
+.plain-list li { margin: 2px 0; }

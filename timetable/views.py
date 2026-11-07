@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from .ics import build_daily_calendar, build_department_calendar
 from .models import AppSettings, Department, WeekType
-from .queries import monday_of, occurrences_between, week_type_for_week
+from .queries import day_overrides_between, monday_of, occurrences_between, week_type_for_week
 
 
 # ---------- ICS-фиды ----------
@@ -58,18 +58,22 @@ def week_view(request, day: str | None = None):
     sunday = monday + dt.timedelta(days=6)
 
     by_date = defaultdict(list)
-    for occ in occurrences_between(monday, sunday):
+    for occ in occurrences_between(monday, sunday, include_cancelled=True):
         by_date[occ.date].append(occ)
+    overrides = day_overrides_between(monday, sunday)
 
     days = []
     for offset in range(7):
         date = monday + dt.timedelta(days=offset)
         items = by_date.get(date, [])
+        override = overrides.get(date)
         # Воскресенье показываем, только если на него что-то перенесли.
-        if offset == 6 and not items:
+        if offset == 6 and not items and not override:
             continue
-        days.append({"date": date, "occurrences": items,
-                    "is_today": date == today})
+        days.append(
+            {"date": date, "occurrences": items,
+                "override": override, "is_today": date == today}
+        )
 
     week_type = week_type_for_week(monday)
 

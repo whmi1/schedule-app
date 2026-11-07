@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Изменение дня{% endblock %}
+
+{% block content %}
+<p><a href="{% url 'timetable:day_at' date|date:'Y-m-d' %}">‹ К дню</a></p>
+<h1 class="page-title">{{ date|date:"l, j E Y" }}</h1>
+
+{% if affected %}
+  <div class="card">
+    <h3 class="card-title">Занятия по расписанию</h3>
+    <ul class="plain-list">
+      {% for o in affected %}
+        <li>{{ o.lesson.start_time|time:"H:i" }}–{{ o.lesson.end_time|time:"H:i" }} {{ o.lesson.group }} — {{ o.lesson.department.name }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% else %}
+  <p class="muted">По расписанию в этот день занятий нет.</p>
+{% endif %}
+
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {% for error in form.non_field_errors %}
+    <div class="message message-error">{{ error }}</div>
+  {% endfor %}
+
+  {% for field in form %}
+    <div class="field{% if field.errors %} field-has-error{% endif %}">
+      {{ field.label_tag }}
+      {{ field }}
+      {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+      {% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}
+    </div>
+  {% endfor %}
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+  </div>
+</form>
+
+{% if override %}
+  <form method="post" class="form-actions" action="{% url 'timetable:day_override_delete' date|date:'Y-m-d' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Вернуть день как по расписанию</button>
+  </form>
+{% endif %}
+{% endblock %}

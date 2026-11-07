@@ -6,7 +6,7 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from .day_layout import hour_range, layout_day, minutes_of
-from .models import Department, WeekType
+from .models import DayOverride, Department, WeekType
 from .queries import monday_of, occurrences_between, week_type_for_week
 
 WEEKDAY_SHORT = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
@@ -26,8 +26,9 @@ def day_view(request, day: str | None = None):
 
     monday = monday_of(target)
     week_occurrences = occurrences_between(
-        monday, monday + dt.timedelta(days=6))
-    dates_with_lessons = {o.date for o in week_occurrences}
+        monday, monday + dt.timedelta(days=6), include_cancelled=True)
+    dates_with_lessons = {
+        o.date for o in week_occurrences if not o.is_cancelled}
 
     week_days = [
         {
@@ -76,6 +77,7 @@ def day_view(request, day: str | None = None):
             "hours": hours,
             "total_minutes": (end_hour - start_hour) * 60,
             "now_offset": now_offset,
+            "day_override": DayOverride.objects.filter(date=target).first(),
             "week_type": week_type,
             "week_type_label": WeekType(week_type).label if week_type else None,
             "prev_day": target - dt.timedelta(days=1),

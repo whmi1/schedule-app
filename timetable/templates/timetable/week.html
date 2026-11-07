@@ -23,9 +23,17 @@
 
 {% for day in days %}
 <section class="day{% if day.is_today %} day-today{% endif %}">
-  <h2>{{ day.date|date:"l, j E" }}</h2>
+  <div class="day-head">
+    <h2>{{ day.date|date:"l, j E" }}</h2>
+    <a class="day-action" href="{% url 'timetable:day_override' day.date|date:'Y-m-d' %}">Изменить день</a>
+  </div>
+
+  {% if day.override %}
+    <div class="day-banner">{% if day.override.action == "cancel" %}День отменён{% else %}Занятия перенесены на {{ day.override.target_date|date:"j E" }}{% endif %}{% if day.override.reason %} — {{ day.override.reason }}{% endif %}</div>
+  {% endif %}
+
   {% for occ in day.occurrences %}
-    <a class="lesson lesson-link{% if occ.is_changed %} lesson-changed{% endif %}"
+    <a class="lesson lesson-link{% if occ.is_changed %} lesson-changed{% endif %}{% if occ.is_cancelled %} lesson-cancelled{% endif %}"
        data-sheet
        href="{% url 'timetable:occurrence' occ.lesson.id occ.original_date|date:'Y-m-d' %}?next={{ request.path|urlencode }}">
       <div class="lesson-time">
@@ -37,7 +45,9 @@
         </div>
         <div class="lesson-place">Корпус {{ occ.building }}, ауд. {{ occ.room }}</div>
         <div class="lesson-dept">{{ occ.lesson.department.name }}</div>
-        {% if occ.date != occ.original_date %}
+        {% if occ.is_cancelled %}
+          <div class="lesson-note">Отменено{% if occ.reason %}: {{ occ.reason }}{% endif %}</div>
+        {% elif occ.date != occ.original_date %}
           <div class="lesson-note">Перенесено с {{ occ.original_date|date:"j E" }}</div>
         {% elif occ.is_changed %}
           <div class="lesson-note">Изменено</div>
@@ -48,7 +58,7 @@
       </div>
     </a>
   {% empty %}
-    <p class="muted">Занятий нет</p>
+    {% if not day.override %}<p class="muted">Занятий нет</p>{% endif %}
   {% endfor %}
 </section>
 {% endfor %}
