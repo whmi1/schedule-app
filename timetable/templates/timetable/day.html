@@ -52,13 +52,14 @@
 
   {% for b in blocks %}
     <a class="event dept-{{ b.color }}{% if b.occ.is_changed %} event-changed{% endif %}"
-       href="{% url 'timetable:lesson_edit' b.occ.lesson.id %}"
+       data-sheet
+       href="{% url 'timetable:occurrence' b.occ.lesson.id b.occ.original_date|date:'Y-m-d' %}?next={{ request.path|urlencode }}"
        style="top: calc(var(--ppm) * {{ b.top }}px);
               height: calc(var(--ppm) * {{ b.height }}px - 2px);
               left: {{ b.left_pct }}%;
               width: calc({{ b.width_pct }}% - 4px);">
       <div class="event-title">
-        {{ b.occ.lesson.group }}{% if b.occ.lesson.lesson_type %} · {{ b.occ.lesson.lesson_type }}{% endif %}
+        {% if b.occ.note %}✎ {% endif %}{{ b.occ.lesson.group }}{% if b.occ.lesson.lesson_type %} · {{ b.occ.lesson.lesson_type }}{% endif %}
       </div>
       <div>{{ b.occ.start_time|time:"H:i" }}–{{ b.occ.end_time|time:"H:i" }} · корп. {{ b.occ.building }}, ауд. {{ b.occ.room }}</div>
       <div class="event-meta">{{ b.occ.lesson.department.name }}</div>

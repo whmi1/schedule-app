@@ -30,6 +30,13 @@ class LessonForm(forms.ModelForm):
             "valid_to": forms.DateInput(**DATE_WIDGET),
             "note": forms.Textarea(attrs={"rows": 2}),
         }
+        labels = {
+            "note": "Примечание ко всем занятиям",
+        }
+        help_texts = {
+            "note": "Показывается у каждого занятия этой серии. Примечание к одной дате "
+                    "добавляется в карточке занятия на вкладке «Неделя».",
+        }
 
     def clean(self):
         cleaned = super().clean()
@@ -44,3 +51,13 @@ class LessonForm(forms.ModelForm):
                         f"{semester.start_date:%d.%m.%Y} – {semester.end_date:%d.%m.%Y}.",
                     )
         return cleaned
+
+
+class OccurrenceNoteForm(forms.Form):
+    text = forms.CharField(
+        label="Примечание к этому занятию",
+        required=False,
+        max_length=1000,
+        widget=forms.Textarea(
+            attrs={"rows": 3, "placeholder": "Например: принести контрольные"}),
+    )

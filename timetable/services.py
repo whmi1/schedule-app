@@ -8,6 +8,7 @@
    («над / под чертой» или «каждую») и дата входит в период действия занятия.
 4. Исключение для занятия: «отмена» убирает его, «изменение» подменяет
    дату, время, корпус или аудиторию.
+5. К занятию подставляется примечание к его исходной дате, если оно есть.
 
 Тип недели всегда считается по исходной дате: если среду перенесли на субботу,
 в субботу пройдут занятия той недели, к которой относилась среда.
@@ -17,7 +18,7 @@ import datetime as dt
 from collections import defaultdict
 from dataclasses import dataclass
 
-from .models import DayOverride, Lesson, LessonOverride, Semester, WeekType
+from .models import DayOverride, Lesson, LessonOverride, OccurrenceNote, Semester, WeekType
 
 
 @dataclass(frozen=True)
@@ -32,6 +33,7 @@ class Occurrence:
     building: str
     room: str
     is_changed: bool
+    note: str = ""
 
     @property
     def uid(self) -> str:
@@ -79,6 +81,10 @@ def build_occurrences(
         (o.lesson_id, o.date): o
         for o in LessonOverride.objects.filter(lesson__semester=semester)
     }
+    notes = {
+        (n.lesson_id, n.date): n.text
+        for n in OccurrenceNote.objects.filter(lesson__semester=semester)
+    }
 
     result: list[Occurrence] = []
 
@@ -124,6 +130,7 @@ def build_occurrences(
                         building=building,
                         room=room,
                         is_changed=is_changed,
+                        note=notes.get((lesson.pk, source_day), ""),
                     )
                 )
 

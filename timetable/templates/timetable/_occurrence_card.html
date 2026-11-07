@@ -1,0 +1,40 @@
+<div class="occ">
+  <div class="occ-title">
+    {{ occ.lesson.group }}{% if occ.lesson.lesson_type %} · {{ occ.lesson.lesson_type }}{% endif %}
+  </div>
+  <div class="occ-row"><strong>{{ occ.date|date:"l, j E" }}</strong>, {{ occ.start_time|time:"H:i" }}–{{ occ.end_time|time:"H:i" }}</div>
+  <div class="occ-row">Корпус {{ occ.building }}, ауд. {{ occ.room }}</div>
+  <div class="occ-row muted">{{ occ.lesson.department.name }}</div>
+  <div class="occ-row">
+    <span class="badge badge-{{ week_type }}">{{ week_type_label }}</span>
+  </div>
+
+  {% if occ.date != occ.original_date %}
+    <div class="occ-row lesson-note">Перенесено с {{ occ.original_date|date:"j E" }}</div>
+  {% elif occ.is_changed %}
+    <div class="occ-row lesson-note">Изменено относительно основного расписания</div>
+  {% endif %}
+
+  {% if occ.lesson.note %}
+    <div class="occ-section">
+      <h3>Примечание ко всем занятиям</h3>
+      <div class="occ-note">{{ occ.lesson.note|linebreaksbr }}</div>
+    </div>
+  {% endif %}
+
+  <form method="post" class="occ-section form"
+        action="{% url 'timetable:occurrence' occ.lesson.id occ.original_date|date:'Y-m-d' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <div class="field">
+      {{ form.text.label_tag }}
+      {{ form.text }}
+      {% for error in form.text.errors %}<small class="error">{{ error }}</small>{% endfor %}
+      <small class="muted">Чтобы удалить примечание, очистите поле и сохраните.</small>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Сохранить</button>
+      <a class="btn" href="{% url 'timetable:lesson_edit' occ.lesson.id %}">Изменить в шаблоне</a>
+    </div>
+  </form>
+</div>

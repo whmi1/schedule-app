@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block title %}{{ occ.lesson.group }}, {{ occ.date|date:"j E" }}{% endblock %}
+
+{% block content %}
+<p><a href="{{ next_url }}">‹ Назад</a></p>
+<div class="card">
+  {% include "timetable/_occurrence_card.html" %}
+</div>
+{% endblock %}

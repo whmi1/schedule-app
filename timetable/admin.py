@@ -7,6 +7,7 @@ from .models import (
     Department,
     Lesson,
     LessonOverride,
+    OccurrenceNote,
     Semester,
 )
 
@@ -33,6 +34,12 @@ class LessonOverrideInline(admin.TabularInline):
     extra = 0
 
 
+class OccurrenceNoteInline(admin.TabularInline):
+    model = OccurrenceNote
+    extra = 0
+    readonly_fields = ("updated_at",)
+
+
 @admin.register(Lesson)
 class LessonAdmin(admin.ModelAdmin):
     list_display = (
@@ -48,7 +55,7 @@ class LessonAdmin(admin.ModelAdmin):
     )
     list_filter = ("semester", "department", "weekday", "week_type")
     search_fields = ("group", "building", "room")
-    inlines = [LessonOverrideInline]
+    inlines = [LessonOverrideInline, OccurrenceNoteInline]
 
 
 @admin.register(DayOverride)
@@ -59,8 +66,15 @@ class DayOverrideAdmin(admin.ModelAdmin):
 
 @admin.register(LessonOverride)
 class LessonOverrideAdmin(admin.ModelAdmin):
-    list_display = ("date", "action", "lesson", "new_date", "new_room", "reason")
+    list_display = ("date", "action", "lesson",
+                    "new_date", "new_room", "reason")
     list_filter = ("action",)
+
+
+@admin.register(OccurrenceNote)
+class OccurrenceNoteAdmin(admin.ModelAdmin):
+    list_display = ("date", "lesson", "text", "updated_at")
+    search_fields = ("text", "lesson__group")
 
 
 @admin.register(AppSettings)

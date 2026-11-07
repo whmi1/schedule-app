@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <link rel="stylesheet" href="{% static 'css/forms.css' %}">
   <link rel="stylesheet" href="{% static 'css/day.css' %}">
+  <link rel="stylesheet" href="{% static 'css/sheet.css' %}">
+  <script src="{% static 'js/sheet.js' %}" defer></script>
 </head>
 <body>
   {% if user.is_authenticated %}
@@ -33,5 +35,11 @@
     {% endif %}
     {% block content %}{% endblock %}
   </main>
+
+  <dialog id="sheet" class="sheet" aria-label="Занятие">
+    <div class="sheet-handle"></div>
+    <button type="button" class="sheet-close link-button" data-sheet-close>Закрыть</button>
+    <div class="sheet-body"></div>
+  </dialog>
 </body>
 </html>

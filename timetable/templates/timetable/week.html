@@ -25,7 +25,9 @@
 <section class="day{% if day.is_today %} day-today{% endif %}">
   <h2>{{ day.date|date:"l, j E" }}</h2>
   {% for occ in day.occurrences %}
-    <article class="lesson{% if occ.is_changed %} lesson-changed{% endif %}">
+    <a class="lesson lesson-link{% if occ.is_changed %} lesson-changed{% endif %}"
+       data-sheet
+       href="{% url 'timetable:occurrence' occ.lesson.id occ.original_date|date:'Y-m-d' %}?next={{ request.path|urlencode }}">
       <div class="lesson-time">
         {{ occ.start_time|time:"H:i" }}<br>{{ occ.end_time|time:"H:i" }}
       </div>
@@ -40,8 +42,11 @@
         {% elif occ.is_changed %}
           <div class="lesson-note">Изменено</div>
         {% endif %}
+        {% if occ.note %}
+          <div class="lesson-date-note">✎ {{ occ.note|truncatechars:90 }}</div>
+        {% endif %}
       </div>
-    </article>
+    </a>
   {% empty %}
     <p class="muted">Занятий нет</p>
   {% endfor %}

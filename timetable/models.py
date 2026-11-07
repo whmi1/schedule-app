@@ -243,6 +243,33 @@ class LessonOverride(models.Model):
                     {"new_end_time": "Конец занятия должен быть позже начала."})
 
 
+class OccurrenceNote(models.Model):
+    """
+    Примечание к одному занятию в конкретную дату, например «принести контрольные».
+
+    Привязано к исходной дате по шаблону, поэтому сохраняется при переносе занятия.
+    """
+
+    lesson = models.ForeignKey(
+        Lesson, on_delete=models.CASCADE, related_name="date_notes", verbose_name="Занятие"
+    )
+    date = models.DateField("Дата занятия по расписанию")
+    text = models.TextField("Примечание")
+    updated_at = models.DateTimeField("Изменено", auto_now=True)
+
+    class Meta:
+        verbose_name = "Примечание к занятию"
+        verbose_name_plural = "Примечания к занятиям"
+        ordering = ["date"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["lesson", "date"], name="unique_occurrence_note"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.date:%d.%m.%Y}: {self.lesson.group}"
+
+
 class AppSettings(models.Model):
     """Настройки приложения. Всегда одна запись с pk=1."""
 

@@ -4,7 +4,7 @@
 Календарь кафедры содержит только занятия этой кафедры, без напоминаний.
 Служебный календарь «Расписание» содержит:
 - событие на весь день «Расписание на сегодня» на каждый учебный день,
-  в описании — все занятия дня по всем кафедрам;
+  в описании — все занятия дня по всем кафедрам вместе с примечаниями;
 - событие на весь день «Неделя над/под чертой» на каждый понедельник семестра.
 Напоминания добавляются только в служебный календарь и только если они
 включены в настройках.
@@ -85,6 +85,8 @@ def _all_day_event(uid: str, day: dt.date, summary: str, stamp: dt.datetime) -> 
 
 def _lesson_notes(occ: Occurrence) -> list[str]:
     notes = []
+    if occ.note:
+        notes.append(f"Примечание: {occ.note}")
     if occ.date != occ.original_date:
         notes.append(f"Перенесено с {occ.original_date:%d.%m.%Y}")
     elif occ.is_changed:
@@ -122,6 +124,8 @@ def _daily_line(occ: Occurrence) -> str:
         line += f" (перенос с {occ.original_date:%d.%m})"
     elif occ.is_changed:
         line += " (изменено)"
+    if occ.note:
+        line += f"\n    ✎ {occ.note}"
     return line
 
 
