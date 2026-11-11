@@ -1,0 +1,27 @@
+/* Чекбоксы в формах */
+.field-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.field-check input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+.field-check label { font-weight: 500; }
+
+/* Подписки */
+.feed { padding: 10px 0; border-top: 1px solid var(--border); }
+.feed:first-of-type { border-top: none; }
+.feed-title { font-weight: 600; }
+.feed-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+/* Нумерованная инструкция */
+.steps { margin: 0; padding-left: 20px; }
+.steps li { margin: 6px 0; }
+
+.message-warning { border-color: var(--below); }

@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="{% static 'css/day.css' %}">
   <link rel="stylesheet" href="{% static 'css/sheet.css' %}">
   <link rel="stylesheet" href="{% static 'css/exceptions.css' %}">
+  <link rel="stylesheet" href="{% static 'css/settings.css' %}">
   <script src="{% static 'js/sheet.js' %}" defer></script>
 </head>
 <body>
@@ -20,6 +21,7 @@
       {% with name=request.resolver_match.url_name %}
       <a href="{% url 'timetable:week' %}"{% if name == 'week' or name == 'week_at' or name == 'day' or name == 'day_at' %} class="active"{% endif %}>Неделя</a>
       <a href="{% url 'timetable:lesson_list' %}"{% if 'lesson' in name %} class="active"{% endif %}>Расписание</a>
+      <a href="{% url 'timetable:settings' %}"{% if name == 'settings' %} class="active"{% endif %}>Настройки</a>
       {% endwith %}
     </nav>
     <form method="post" action="{% url 'logout' %}">

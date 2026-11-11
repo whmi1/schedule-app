@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import day_override_views, day_views, lesson_views, occurrence_views, views
+from . import day_override_views, day_views, lesson_views, occurrence_views, settings_views, views
 
 app_name = "timetable"
 
@@ -29,6 +29,9 @@ urlpatterns = [
     path("lessons/<int:pk>/edit/", lesson_views.lesson_edit, name="lesson_edit"),
     path("lessons/<int:pk>/delete/",
          lesson_views.lesson_delete, name="lesson_delete"),
+    path("settings/", settings_views.settings_view, name="settings"),
+    path("settings/token/", settings_views.regenerate_token,
+         name="regenerate_token"),
     path("feed/<str:token>/daily.ics", views.daily_feed, name="daily_feed"),
     path("feed/<str:token>/departments/<slug:slug>.ics",
          views.department_feed, name="department_feed"),

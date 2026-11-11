@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Настройки{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Настройки</h1>
+
+<section class="card">
+  <h3 class="card-title">Уведомления</h3>
+  <p class="muted">
+    Приходят из календаря «Расписание». На iPhone изменения применятся при следующем
+    обновлении подписки, обычно в течение часа.
+  </p>
+  <form method="post" class="form" novalidate>
+    {% csrf_token %}
+
+    <div class="field field-check">
+      {{ form.daily_enabled }}
+      <label for="{{ form.daily_enabled.id_for_label }}">{{ form.daily_enabled.label }}</label>
+    </div>
+    <div class="field{% if form.daily_time.errors %} field-has-error{% endif %}">
+      {{ form.daily_time.label_tag }}
+      {{ form.daily_time }}
+      {% for error in form.daily_time.errors %}<small class="error">{{ error }}</small>{% endfor %}
+    </div>
+
+    <div class="field field-check">
+      {{ form.week_enabled }}
+      <label for="{{ form.week_enabled.id_for_label }}">{{ form.week_enabled.label }}</label>
+    </div>
+    <div class="field{% if form.week_time.errors %} field-has-error{% endif %}">
+      {{ form.week_time.label_tag }}
+      {{ form.week_time }}
+      {% for error in form.week_time.errors %}<small class="error">{{ error }}</small>{% endfor %}
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Сохранить</button>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <h3 class="card-title">Подписки на календари</h3>
+  <p class="muted">Откройте эту страницу на iPhone в Safari и нажмите «Подписаться» у каждого календаря.</p>
+  {% for feed in feeds %}
+    <div class="feed">
+      <div class="feed-title">{{ feed.title }}</div>
+      <small class="muted">{{ feed.note }}</small>
+      <div class="feed-actions">
+        <a class="btn btn-primary" href="{{ feed.webcal }}">Подписаться</a>
+        <button type="button" class="btn" data-copy="{{ feed.https }}">Скопировать ссылку</button>
+      </div>
+    </div>
+  {% endfor %}
+  {% if feeds|length == 1 %}
+    <p class="muted">Кафедр пока нет — добавьте их, и здесь появятся их календари.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h3 class="card-title">Как подключить на iPhone</h3>
+  <ol class="steps">
+    <li>Нажмите «Подписаться» у календаря «Расписание» и подтвердите подписку.</li>
+    <li>
+      В окне подписки, а если его не было — в «Настройки → Приложения → Календарь → Учётные записи»
+      (на iOS 17 и старше: «Настройки → Календарь → Учётные записи») откройте подписку «Расписание»
+      и <strong>выключите «Удалить напоминания»</strong>. Без этого утренние уведомления не придут.
+    </li>
+    <li>Подпишитесь на календари кафедр. Напоминания для них не нужны.</li>
+    <li>Проверьте, что в «Настройки → Уведомления → Календарь» уведомления разрешены.</li>
+  </ol>
+</section>
+
+<section class="card">
+  <h3 class="card-title">Секретный ключ подписок</h3>
+  <p class="muted">
+    Ссылки подписок содержат секретный ключ. Если ссылка попала к посторонним, создайте новый ключ:
+    старые подписки перестанут обновляться, и на календари нужно будет подписаться заново.
+  </p>
+  <form method="post" action="{% url 'timetable:regenerate_token' %}"
+        onsubmit="return confirm('Старые подписки перестанут обновляться. Продолжить?');">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Создать новый ключ</button>
+  </form>
+</section>
+
+<script>
+  // Копирование ссылки. Clipboard API работает только по HTTPS,
+  // поэтому при локальной проверке по http показываем ссылку в окне для ручного копирования.
+  document.querySelectorAll("[data-copy]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var text = button.dataset.copy;
+      var done = function () {
+        var original = button.textContent;
+        button.textContent = "Скопировано";
+        setTimeout(function () { button.textContent = original; }, 1500);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done, function () { prompt("Скопируйте ссылку:", text); });
+      } else {
+        prompt("Скопируйте ссылку:", text);
+      }
+    });
+  });
+</script>
+{% endblock %}
