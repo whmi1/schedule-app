@@ -41,31 +41,56 @@
 
   <div class="occ-section">
     <h3>Это занятие</h3>
+
     {% if day_override and day_override.action == "cancel" %}
-      <p class="muted">Отменены все занятия этого дня.</p>
-      <a class="btn" href="{% url 'timetable:day_override' occ.original_date|date:'Y-m-d' %}">Настроить день</a>
-    {% elif lesson_override %}
+      <div class="day-banner">Отменены все занятия {{ day_override.date|date:"j E" }}{% if day_override.reason %} — {{ day_override.reason }}{% endif %}</div>
       <div class="form-actions">
-        {% if lesson_override.action == "change" %}
-          <a class="btn" href="{% url 'timetable:occurrence_change' occ.lesson.id occ.original_date|date:'Y-m-d' %}?next={{ next_url|urlencode }}">Изменить ещё</a>
-        {% endif %}
-        <form method="post" action="{% url 'timetable:occurrence_restore' occ.lesson.id occ.original_date|date:'Y-m-d' %}">
+        <form method="post" action="{% url 'timetable:day_override_delete' day_override.date|date:'Y-m-d' %}">
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ next_url }}">
-          <button type="submit" class="btn">Вернуть как по расписанию</button>
+          <button type="submit" class="btn">Вернуть день как по расписанию</button>
         </form>
+        <a class="btn" href="{% url 'timetable:day_override' day_override.date|date:'Y-m-d' %}">Настроить день</a>
       </div>
+
     {% else %}
-      <div class="form-actions">
-        <a class="btn" href="{% url 'timetable:occurrence_change' occ.lesson.id occ.original_date|date:'Y-m-d' %}?next={{ next_url|urlencode }}">Перенести / изменить</a>
-      </div>
-      <form method="post" class="inline-form"
-            action="{% url 'timetable:occurrence_cancel' occ.lesson.id occ.original_date|date:'Y-m-d' %}">
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{{ next_url }}">
-        <input type="text" name="reason" maxlength="200" placeholder="Причина отмены (необязательно)">
-        <button type="submit" class="btn btn-danger">Отменить занятие</button>
-      </form>
+      {% if day_override and day_override.action == "move" %}
+        <div class="day-banner">Весь день {{ day_override.date|date:"j E" }} перенесён на {{ day_override.target_date|date:"j E" }}{% if day_override.reason %} — {{ day_override.reason }}{% endif %}</div>
+        <div class="form-actions">
+          <form method="post" action="{% url 'timetable:day_override_delete' day_override.date|date:'Y-m-d' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next_url }}">
+            <button type="submit" class="btn">Отменить перенос дня</button>
+          </form>
+          <a class="btn" href="{% url 'timetable:day_override' day_override.date|date:'Y-m-d' %}">Настроить день</a>
+        </div>
+      {% endif %}
+
+      {% if lesson_override %}
+        <div class="form-actions">
+          {% if lesson_override.action == "change" %}
+            <a class="btn" href="{% url 'timetable:occurrence_change' occ.lesson.id occ.original_date|date:'Y-m-d' %}?next={{ next_url|urlencode }}">Изменить ещё</a>
+          {% endif %}
+          <form method="post" action="{% url 'timetable:occurrence_restore' occ.lesson.id occ.original_date|date:'Y-m-d' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next_url }}">
+            <button type="submit" class="btn">
+              {% if lesson_override.action == "cancel" %}Вернуть занятие{% else %}Отменить перенос и изменения{% endif %}
+            </button>
+          </form>
+        </div>
+      {% else %}
+        <div class="form-actions">
+          <a class="btn" href="{% url 'timetable:occurrence_change' occ.lesson.id occ.original_date|date:'Y-m-d' %}?next={{ next_url|urlencode }}">Перенести / изменить</a>
+        </div>
+        <form method="post" class="inline-form"
+              action="{% url 'timetable:occurrence_cancel' occ.lesson.id occ.original_date|date:'Y-m-d' %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next_url }}">
+          <input type="text" name="reason" maxlength="200" placeholder="Причина отмены (необязательно)">
+          <button type="submit" class="btn btn-danger">Отменить занятие</button>
+        </form>
+      {% endif %}
     {% endif %}
   </div>
 

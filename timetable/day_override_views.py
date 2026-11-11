@@ -4,10 +4,12 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .forms import DayOverrideForm
 from .models import DayOverride
+from .occurrence_views import _safe_next
 from .queries import semester_for
 from .services import build_occurrences
 
@@ -56,4 +58,4 @@ def day_override_delete(request, day: str):
     date = _parse(day)
     DayOverride.objects.filter(date=date).delete()
     messages.success(request, "День возвращён как по расписанию.")
-    return redirect("timetable:day_at", day=date.isoformat())
+    return redirect(_safe_next(request, reverse("timetable:day_at", args=[date.isoformat()])))
