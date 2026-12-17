@@ -6,7 +6,7 @@
 {% if not semester %}
   <div class="card">
     <p>Семестр пока не создан.</p>
-    <p><a href="{% url 'admin:timetable_semester_add' %}">Создать семестр в админке</a></p>
+    <p><a href="{% url 'timetable:semester_create' %}">Создать семестр</a></p>
   </div>
 {% else %}
   <div class="toolbar">
@@ -32,7 +32,7 @@
               {{ lesson.group }}{% if lesson.lesson_type %} · {{ lesson.lesson_type }}{% endif %}
             </div>
             <div class="lesson-place">Корпус {{ lesson.building }}, ауд. {{ lesson.room }}</div>
-            <div class="lesson-dept">{{ lesson.department.name }}</div>
+            <div class="lesson-dept">{{ lesson.faculty.name }}</div>
             {% if lesson.week_type != "every" %}
               <span class="badge badge-{{ lesson.week_type }}">{{ lesson.get_week_type_display }}</span>
             {% endif %}

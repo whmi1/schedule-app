@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import day_override_views, day_views, lesson_views, occurrence_views, settings_views, views
+from . import day_override_views, day_views, lesson_views, manage_views, occurrence_views, settings_views, views
 
 app_name = "timetable"
 
@@ -33,6 +33,18 @@ urlpatterns = [
     path("settings/token/", settings_views.regenerate_token,
          name="regenerate_token"),
     path("feed/<str:token>/daily.ics", views.daily_feed, name="daily_feed"),
-    path("feed/<str:token>/departments/<slug:slug>.ics",
-         views.department_feed, name="department_feed"),
+    path("years/add/", manage_views.year_create, name="year_create"),
+    path("years/<int:pk>/edit/", manage_views.year_edit, name="year_edit"),
+    path("years/<int:pk>/delete/", manage_views.year_delete, name="year_delete"),
+    path("semesters/add/", manage_views.semester_create, name="semester_create"),
+    path("semesters/<int:pk>/edit/",
+         manage_views.semester_edit, name="semester_edit"),
+    path("semesters/<int:pk>/delete/",
+         manage_views.semester_delete, name="semester_delete"),
+    path("faculties/add/", manage_views.faculty_create,
+         name="faculty_create"),
+    path("faculties/<int:pk>/edit/",
+         manage_views.faculty_edit, name="faculty_edit"),
+    path("faculties/<int:pk>/delete/",
+         manage_views.faculty_delete, name="faculty_delete"),
 ]

@@ -4,11 +4,11 @@ from collections import defaultdict
 
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import render
 from django.utils import timezone
 
-from .ics import build_daily_calendar, build_department_calendar
-from .models import AppSettings, Department, WeekType
+from .ics import build_daily_calendar
+from .models import AppSettings, WeekType
 from .queries import day_overrides_between, monday_of, occurrences_between, week_type_for_week
 
 
@@ -29,11 +29,6 @@ def _ics_response(calendar, filename: str) -> HttpResponse:
     response["Cache-Control"] = "no-cache"
     return response
 
-
-def department_feed(request, token: str, slug: str):
-    _check_token(token)
-    department = get_object_or_404(Department, slug=slug)
-    return _ics_response(build_department_calendar(department), f"{slug}.ics")
 
 
 def daily_feed(request, token: str):

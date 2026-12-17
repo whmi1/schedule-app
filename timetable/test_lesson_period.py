@@ -14,7 +14,7 @@ class LessonPeriodTests(ScheduleTestCase):
 
     def form_data(self, **overrides):
         data = {
-            "department": self.dept.pk,
+            "faculty": self.faculty.pk,
             "weekday": 3,  # четверг
             "start_time": "09:00",
             "end_time": "10:35",

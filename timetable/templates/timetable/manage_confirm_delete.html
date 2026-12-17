@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<p><a href="{{ cancel_url }}">‹ Отмена</a></p>
+<h1 class="page-title">{{ title }}</h1>
+<section class="card">
+  <p><strong>{{ summary }}</strong></p>
+  {% if warning %}<p class="message message-warning">{{ warning }}</p>{% endif %}
+  {% if block_reason %}<p class="message message-error">{{ block_reason }}</p>{% endif %}
+  {% if can_delete %}
+    <p>Это действие нельзя отменить.</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-danger">Подтвердить удаление</button>
+        <a class="btn" href="{{ cancel_url }}">Отмена</a>
+      </div>
+    </form>
+  {% else %}
+    <a class="btn" href="{{ cancel_url }}">Вернуться</a>
+  {% endif %}
+</section>
+{% endblock %}

@@ -6,7 +6,7 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from .day_layout import hour_range, layout_day, minutes_of
-from .models import DayOverride, Department, WeekType
+from .models import DayOverride, Faculty, WeekType
 from .queries import monday_of, occurrences_between, week_type_for_week
 
 WEEKDAY_SHORT = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
@@ -45,14 +45,14 @@ def day_view(request, day: str | None = None):
     start_hour, end_hour = hour_range(day_occurrences)
     blocks = layout_day(day_occurrences, start_hour)
 
-    # Цвет блока — по кафедре: порядковый номер кафедры по кругу палитры.
-    color_by_department = {
+    # Цвет блока — по факультету: порядковый номер факультета по кругу палитры.
+    color_by_faculty = {
         pk: index % PALETTE_SIZE
-        for index, pk in enumerate(Department.objects.values_list("pk", flat=True))
+        for index, pk in enumerate(Faculty.objects.values_list("pk", flat=True))
     }
     for block in blocks:
-        block.color = color_by_department.get(
-            block.occ.lesson.department_id, 0)
+        block.color = color_by_faculty.get(
+            block.occ.lesson.faculty_id, 0)
 
     hours = [{"label": f"{h}:00", "offset": (
         h - start_hour) * 60} for h in range(start_hour, end_hour + 1)]

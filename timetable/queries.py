@@ -30,7 +30,7 @@ def occurrences_between(
         result.extend(build_occurrences(semester, start, end,
                       include_cancelled=include_cancelled))
     result.sort(key=lambda o: (
-        o.date, o.start_time, o.lesson.department.order))
+        o.date, o.start_time, o.lesson.faculty.order))
     return result
 
 

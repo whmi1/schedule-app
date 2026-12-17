@@ -69,7 +69,7 @@
         {% if b.occ.note %}✎ {% endif %}{{ b.occ.lesson.group }}{% if b.occ.lesson.lesson_type %} · {{ b.occ.lesson.lesson_type }}{% endif %}
       </div>
       <div>{{ b.occ.start_time|time:"H:i" }}–{{ b.occ.end_time|time:"H:i" }} · корп. {{ b.occ.building }}, ауд. {{ b.occ.room }}</div>
-      <div class="event-meta">{{ b.occ.lesson.department.name }}</div>
+      <div class="event-meta">{{ b.occ.lesson.faculty.name }}</div>
       {% if b.occ.is_cancelled %}
         <div class="event-meta">Отменено{% if b.occ.reason %}: {{ b.occ.reason }}{% endif %}</div>
       {% elif b.occ.date != b.occ.original_date %}

@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from icalendar import Calendar
 
-from .ics import build_daily_calendar, build_department_calendar
+from .ics import build_daily_calendar
 from .models import OccurrenceNote
 from .services import build_occurrences
 from .tests import ScheduleTestCase, d
@@ -45,11 +45,10 @@ class OccurrenceNoteTests(ScheduleTestCase):
             e["uid"]) == "daily-20261027@schedule-app")
         self.assertIn("Принести контрольные", str(event["description"]))
 
-        dept = Calendar.from_ical(build_department_calendar(
-            self.dept, today=d("2026-09-01")).to_ical())
-        event = next(e for e in dept.walk("VEVENT") if str(
-            e["uid"]).endswith("20261027@schedule-app"))
-        self.assertIn("Принести контрольные", str(event["description"]))
+        lesson_event = next(e for e in daily.walk("VEVENT") if str(
+            e["uid"]) == f"lesson-{self.tue_above.pk}-20261027@schedule-app")
+        self.assertIn("Принести контрольные", str(lesson_event["description"]))
+        self.assertIn(self.faculty.name, str(lesson_event["description"]))
 
     def test_partial_returns_fragment(self):
         response = self.client.get(self.url + "?partial=1")

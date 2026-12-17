@@ -8,7 +8,7 @@
   <p>
     <strong>{{ lesson.get_weekday_display }}, {{ lesson.start_time|time:"H:i" }}–{{ lesson.end_time|time:"H:i" }}</strong><br>
     {{ lesson.group }}, корпус {{ lesson.building }}, ауд. {{ lesson.room }}<br>
-    <span class="muted">{{ lesson.department.name }} · {{ lesson.get_week_type_display }}</span>
+    <span class="muted">{{ lesson.faculty.name }} · {{ lesson.get_week_type_display }}</span>
   </p>
   <p class="muted">
     Занятие пропадёт из календаря за весь семестр, включая прошедшие даты.

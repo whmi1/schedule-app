@@ -77,7 +77,7 @@ def build_occurrences(
     year = semester.academic_year
 
     lessons_by_weekday: dict[int, list[Lesson]] = defaultdict(list)
-    for lesson in semester.lessons.select_related("department"):
+    for lesson in semester.lessons.select_related("faculty"):
         lessons_by_weekday[lesson.weekday].append(lesson)
 
     day_overrides = {
@@ -154,5 +154,5 @@ def build_occurrences(
                 )
 
     result.sort(key=lambda o: (
-        o.date, o.start_time, o.lesson.department.order))
+        o.date, o.start_time, o.lesson.faculty.order))
     return result

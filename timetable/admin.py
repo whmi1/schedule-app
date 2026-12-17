@@ -1,10 +1,11 @@
 from django.contrib import admin
 
+from .forms import generate_faculty_slug
 from .models import (
     AcademicYear,
     AppSettings,
     DayOverride,
-    Department,
+    Faculty,
     Lesson,
     LessonOverride,
     OccurrenceNote,
@@ -23,10 +24,15 @@ class SemesterAdmin(admin.ModelAdmin):
     list_filter = ("academic_year",)
 
 
-@admin.register(Department)
-class DepartmentAdmin(admin.ModelAdmin):
-    list_display = ("name", "slug", "order")
-    prepopulated_fields = {"slug": ("name",)}
+@admin.register(Faculty)
+class FacultyAdmin(admin.ModelAdmin):
+    list_display = ("name", "order")
+    exclude = ("slug",)  # Техническое поле сохранено для совместимости со старыми данными.
+
+    def save_model(self, request, obj, form, change):
+        if not obj.slug:
+            obj.slug = generate_faculty_slug(obj.name)
+        super().save_model(request, obj, form, change)
 
 
 class LessonOverrideInline(admin.TabularInline):
@@ -47,13 +53,13 @@ class LessonAdmin(admin.ModelAdmin):
         "start_time",
         "end_time",
         "week_type",
-        "department",
+        "faculty",
         "group",
         "building",
         "room",
         "semester",
     )
-    list_filter = ("semester", "department", "weekday", "week_type")
+    list_filter = ("semester", "faculty", "weekday", "week_type")
     search_fields = ("group", "building", "room")
     inlines = [LessonOverrideInline, OccurrenceNoteInline]
 

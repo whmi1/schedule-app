@@ -23,7 +23,7 @@ def find_occurrence(lesson: Lesson, original_date: dt.date) -> Occurrence | None
 
 def _load(lesson_id: int, day: str) -> tuple[Lesson, dt.date, Occurrence]:
     lesson = get_object_or_404(
-        Lesson.objects.select_related("semester__academic_year", "department"), pk=lesson_id
+        Lesson.objects.select_related("semester__academic_year", "faculty"), pk=lesson_id
     )
     try:
         original_date = dt.date.fromisoformat(day)

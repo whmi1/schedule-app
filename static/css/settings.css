@@ -25,3 +25,29 @@
 .steps li { margin: 6px 0; }
 
 .message-warning { border-color: var(--below); }
+/* Управление учебными периодами и факультетами */
+.settings-section-head,
+.manage-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.settings-section-head { margin-bottom: 12px; }
+.settings-section-head .card-title { margin: 0; }
+.manage-item {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+.manage-item-head > div { display: flex; flex-direction: column; gap: 3px; }
+.manage-subitem {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0 8px 14px;
+}
+@media (max-width: 520px) {
+  .settings-section-head,
+  .manage-item-head { align-items: flex-start; }
+  .manage-subitem { flex-direction: column; gap: 4px; }
+}

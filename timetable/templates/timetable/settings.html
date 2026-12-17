@@ -40,9 +40,56 @@
   </form>
 </section>
 
+{% if request.user.is_staff %}
 <section class="card">
-  <h3 class="card-title">Подписки на календари</h3>
-  <p class="muted">Откройте эту страницу на iPhone в Safari и нажмите «Подписаться» у каждого календаря.</p>
+  <div class="settings-section-head">
+    <h3 class="card-title">Учебные годы и семестры</h3>
+    <a class="btn btn-primary" href="{% url 'timetable:year_create' %}">+ Учебный год</a>
+  </div>
+  {% for year in academic_years %}
+    <div class="manage-item">
+      <div class="manage-item-head">
+        <strong>{{ year.title }}</strong>
+        <a class="btn" href="{% url 'timetable:year_edit' year.pk %}">Изменить</a>
+      </div>
+      <small class="muted">{{ year.start_date|date:"d.m.Y" }} – {{ year.end_date|date:"d.m.Y" }}</small>
+      {% for semester in year.semesters.all %}
+        <div class="manage-subitem">
+          <span>{{ semester.title }} · {{ semester.start_date|date:"d.m.Y" }} – {{ semester.end_date|date:"d.m.Y" }}</span>
+          <a href="{% url 'timetable:semester_edit' semester.pk %}">Изменить</a>
+        </div>
+      {% empty %}
+        <p class="muted">Семестры ещё не добавлены.</p>
+      {% endfor %}
+      <a class="btn" href="{% url 'timetable:semester_create' %}?next={% url 'timetable:settings' %}">+ Семестр</a>
+    </div>
+  {% empty %}
+    <p class="muted">Учебных годов пока нет. Создайте первый учебный год.</p>
+  {% endfor %}
+</section>
+
+<section class="card">
+  <div class="settings-section-head">
+    <h3 class="card-title">Факультеты</h3>
+    <a class="btn btn-primary" href="{% url 'timetable:faculty_create' %}">+ Факультет</a>
+  </div>
+  {% for faculty in faculties %}
+    <div class="manage-item manage-item-head">
+      <div>
+        <strong>{{ faculty.name }}</strong>
+        <small class="muted">Занятий: {{ faculty.lesson_count }} · Порядок: {{ faculty.order }}</small>
+      </div>
+      <a class="btn" href="{% url 'timetable:faculty_edit' faculty.pk %}">Изменить</a>
+    </div>
+  {% empty %}
+    <p class="muted">Факультетов пока нет. Добавьте первый факультет.</p>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="card">
+  <h3 class="card-title">Подписка на общий календарь</h3>
+  <p class="muted">Откройте эту страницу на iPhone в Safari и нажмите «Подписаться». В календаре будут отображаться все занятия независимо от факультета, а также ежедневные и еженедельные уведомления.</p>
   {% for feed in feeds %}
     <div class="feed">
       <div class="feed-title">{{ feed.title }}</div>
@@ -53,9 +100,6 @@
       </div>
     </div>
   {% endfor %}
-  {% if feeds|length == 1 %}
-    <p class="muted">Кафедр пока нет — добавьте их, и здесь появятся их календари.</p>
-  {% endif %}
 </section>
 
 <section class="card">
@@ -67,7 +111,6 @@
       (на iOS 17 и старше: «Настройки → Календарь → Учётные записи») откройте подписку «Расписание»
       и <strong>выключите «Удалить напоминания»</strong>. Без этого утренние уведомления не придут.
     </li>
-    <li>Подпишитесь на календари кафедр. Напоминания для них не нужны.</li>
     <li>Проверьте, что в «Настройки → Уведомления → Календарь» уведомления разрешены.</li>
   </ol>
 </section>
@@ -76,7 +119,7 @@
   <h3 class="card-title">Секретный ключ подписок</h3>
   <p class="muted">
     Ссылки подписок содержат секретный ключ. Если ссылка попала к посторонним, создайте новый ключ:
-    старые подписки перестанут обновляться, и на календари нужно будет подписаться заново.
+    старая подписка перестанет обновляться, и на календарь нужно будет подписаться заново.
   </p>
   <form method="post" action="{% url 'timetable:regenerate_token' %}"
         onsubmit="return confirm('Старые подписки перестанут обновляться. Продолжить?');">

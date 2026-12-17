@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<p><a href="{{ back_url }}">‹ Назад</a></p>
+<h1 class="page-title">{{ title }}</h1>
+{% if extra_note %}<p class="muted">{{ extra_note }}</p>{% endif %}
+{% if no_academic_years %}
+  <div class="message message-error">Сначала создайте учебный год в настройках.</div>
+{% endif %}
+<form method="post" class="form" novalidate>
+  {% csrf_token %}
+  {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+  {% if form.non_field_errors %}
+    {% for error in form.non_field_errors %}<div class="message message-error">{{ error }}</div>{% endfor %}
+  {% endif %}
+  {% for field in form %}
+    <div class="field{% if field.errors %} field-has-error{% endif %}">
+      {{ field.label_tag }}
+      {{ field }}
+      {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+      {% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}
+    </div>
+  {% endfor %}
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary"{% if no_academic_years %} disabled{% endif %}>Сохранить</button>
+    {% if delete_url %}<a class="btn btn-danger" href="{{ delete_url }}">Удалить</a>{% endif %}
+    <a class="btn" href="{{ back_url }}">Отмена</a>
+  </div>
+</form>
+{% endblock %}

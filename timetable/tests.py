@@ -5,7 +5,7 @@ from django.test import TestCase
 from .models import (
     AcademicYear,
     DayOverride,
-    Department,
+    Faculty,
     Lesson,
     LessonOverride,
     Semester,
@@ -31,11 +31,11 @@ class ScheduleTestCase(TestCase):
             start_date=d("2026-09-01"),
             end_date=d("2026-12-31"),
         )
-        cls.dept = Department.objects.create(name="Кафедра ИТ", slug="it")
+        cls.faculty = Faculty.objects.create(name="Факультет ИТ", slug="it")
 
         common = dict(
             semester=cls.semester,
-            department=cls.dept,
+            faculty=cls.faculty,
             start_time=dt.time(10, 45),
             end_time=dt.time(12, 20),
         )

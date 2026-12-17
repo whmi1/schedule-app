@@ -103,7 +103,7 @@
 .event-title { font-weight: 600; }
 .event-meta { color: var(--muted); }
 
-/* Цвета кафедр */
+/* Цвета факультет */
 .dept-0 { --ev: #2563eb; }
 .dept-1 { --ev: #16a34a; }
 .dept-2 { --ev: #9333ea; }

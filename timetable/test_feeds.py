@@ -3,37 +3,14 @@ import datetime as dt
 from django.test import TestCase
 from icalendar import Calendar
 
-from .ics import build_daily_calendar, build_department_calendar
-from .models import AppSettings
+from .ics import build_daily_calendar
+from .models import AppSettings, Faculty, Lesson, WeekType, Weekday
 from .tests import ScheduleTestCase, d
 
 
 def events(cal) -> list:
     parsed = Calendar.from_ical(cal.to_ical())
     return list(parsed.walk("VEVENT"))
-
-
-class DepartmentFeedTests(ScheduleTestCase):
-    def test_all_lessons_present(self):
-        # 18 вторников (над/под чертой чередуются) + 18 сред.
-        cal = build_department_calendar(self.dept, today=d("2026-09-01"))
-        self.assertEqual(len(events(cal)), 36)
-
-    def test_time_is_converted_to_utc(self):
-        cal = build_department_calendar(self.dept, today=d("2026-09-01"))
-        ev = next(e for e in events(cal) if str(
-            e["uid"]).endswith("20261027@schedule-app"))
-        self.assertEqual(
-            ev.decoded("dtstart"), dt.datetime(
-                2026, 10, 27, 7, 45, tzinfo=dt.timezone.utc)
-        )
-        self.assertEqual(str(ev["summary"]), "21-ПИ")
-        self.assertEqual(str(ev["location"]), "Корпус 3, ауд. 215")
-
-    def test_no_alarms_in_department_feed(self):
-        cal = build_department_calendar(self.dept, today=d("2026-09-01"))
-        self.assertEqual(list(Calendar.from_ical(
-            cal.to_ical()).walk("VALARM")), [])
 
 
 class DailyFeedTests(ScheduleTestCase):
@@ -49,6 +26,37 @@ class DailyFeedTests(ScheduleTestCase):
         # каждый вторник и каждую среду есть занятия
         self.assertEqual(len(daily), 36)
         self.assertEqual(len(week), 18)   # понедельники с 31.08 по 28.12.2026
+
+    def test_all_timed_lessons_are_in_the_same_calendar(self):
+        cal = Calendar.from_ical(build_daily_calendar(
+            today=d("2026-09-01")).to_ical())
+        timed = [e for e in events(cal) if isinstance(e.decoded("dtstart"), dt.datetime)]
+        self.assertEqual(len(timed), 36)
+        event = next(e for e in timed if str(e["uid"]).endswith("20261027@schedule-app"))
+        self.assertEqual(str(event["summary"]), "21-ПИ")
+        self.assertIn("Факультет: Факультет ИТ", str(event["description"]))
+        self.assertEqual(event.decoded("dtstart"), dt.datetime(
+            2026, 10, 27, 7, 45, tzinfo=dt.timezone.utc))
+
+    def test_calendar_includes_lessons_from_multiple_faculties(self):
+        other_faculty = Faculty.objects.create(
+            name="Факультет экономики", slug="economics", order=1)
+        Lesson.objects.create(
+            semester=self.semester,
+            faculty=other_faculty,
+            weekday=Weekday.THURSDAY,
+            start_time=dt.time(13, 0),
+            end_time=dt.time(14, 30),
+            week_type=WeekType.EVERY,
+            group="ЭК-11",
+            building="4",
+            room="401",
+        )
+        cal = Calendar.from_ical(build_daily_calendar(
+            today=d("2026-09-01")).to_ical())
+        event = next(e for e in events(cal) if str(e["uid"]).startswith("lesson-")
+                     and str(e["summary"]) == "ЭК-11")
+        self.assertIn("Факультет: Факультет экономики", str(event["description"]))
 
     def test_week_type_title(self):
         _, week = self.daily_and_week(

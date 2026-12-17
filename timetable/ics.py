@@ -1,13 +1,9 @@
 """
-Сборка ICS-календарей для подписки.
+Сборка единого ICS-календаря «Расписание».
 
-Календарь кафедры содержит только занятия этой кафедры, без напоминаний.
-Служебный календарь «Расписание» содержит:
-- событие на весь день «Расписание на сегодня» на каждый учебный день,
-  в описании — все занятия дня по всем кафедрам вместе с примечаниями;
-- событие на весь день «Неделя над/под чертой» на каждый понедельник семестра.
-Напоминания добавляются только в служебный календарь и только если они
-включены в настройках.
+В календарь входят все занятия независимо от факультета, отдельное событие-
+напоминание с расписанием на каждый учебный день и событие с типом недели
+на каждый понедельник семестра. Уведомления включаются в настройках.
 """
 
 import datetime as dt
@@ -18,7 +14,7 @@ from django.conf import settings
 from django.utils import timezone
 from icalendar import Alarm, Calendar, Event
 
-from .models import AppSettings, Department, Semester, WeekType
+from .models import AppSettings, Semester, WeekType
 from .services import Occurrence, build_occurrences
 
 PRODID = "-//schedule-app//RU"
@@ -58,7 +54,7 @@ def _active_occurrences(today: dt.date) -> list[Occurrence]:
         result.extend(build_occurrences(
             semester, start=max(window_start, semester.start_date)))
     result.sort(key=lambda o: (
-        o.date, o.start_time, o.lesson.department.order))
+        o.date, o.start_time, o.lesson.faculty.order))
     return result
 
 
@@ -110,15 +106,16 @@ def _lesson_event(occ: Occurrence, stamp: dt.datetime) -> Event:
     event.add("summary", summary)
     event.add("location", f"Корпус {occ.building}, ауд. {occ.room}")
     notes = _lesson_notes(occ)
-    if notes:
-        event.add("description", "\n".join(notes))
+    description = [f"Факультет: {lesson.faculty.name}"]
+    description.extend(notes)
+    event.add("description", "\n".join(description))
     return event
 
 
 def _daily_line(occ: Occurrence) -> str:
     line = (
         f"{occ.start_time:%H:%M}–{occ.end_time:%H:%M} {occ.lesson.group}, "
-        f"корп. {occ.building}, ауд. {occ.room} — {occ.lesson.department.name}"
+        f"корп. {occ.building}, ауд. {occ.room} — {occ.lesson.faculty.name}"
     )
     if occ.date != occ.original_date:
         line += f" (перенос с {occ.original_date:%d.%m})"
@@ -129,16 +126,6 @@ def _daily_line(occ: Occurrence) -> str:
     return line
 
 
-def build_department_calendar(department: Department, today: dt.date | None = None) -> Calendar:
-    today = today or timezone.localdate()
-    stamp = timezone.now()
-    cal = _new_calendar(department.name)
-    for occ in _active_occurrences(today):
-        if occ.lesson.department_id == department.pk:
-            cal.add_component(_lesson_event(occ, stamp))
-    return cal
-
-
 def build_daily_calendar(today: dt.date | None = None) -> Calendar:
     today = today or timezone.localdate()
     stamp = timezone.now()
@@ -147,6 +134,8 @@ def build_daily_calendar(today: dt.date | None = None) -> Calendar:
 
     by_day: dict[dt.date, list[Occurrence]] = defaultdict(list)
     for occ in _active_occurrences(today):
+        # Все занятия всех факультетов находятся в одной подписке.
+        cal.add_component(_lesson_event(occ, stamp))
         by_day[occ.date].append(occ)
 
     for day, items in sorted(by_day.items()):

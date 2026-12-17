@@ -44,7 +44,7 @@
           {{ occ.lesson.group }}{% if occ.lesson.lesson_type %} · {{ occ.lesson.lesson_type }}{% endif %}
         </div>
         <div class="lesson-place">Корпус {{ occ.building }}, ауд. {{ occ.room }}</div>
-        <div class="lesson-dept">{{ occ.lesson.department.name }}</div>
+        <div class="lesson-dept">{{ occ.lesson.faculty.name }}</div>
         {% if occ.is_cancelled %}
           <div class="lesson-note">Отменено{% if occ.reason %}: {{ occ.reason }}{% endif %}</div>
         {% elif occ.date != occ.original_date %}

@@ -7,9 +7,13 @@
 <h1 class="page-title">{{ title }}</h1>
 <p class="muted">{{ semester }}</p>
 
-{% if no_departments %}
+{% if no_faculties %}
   <div class="message message-error">
-    Сначала добавьте хотя бы одну кафедру в <a href="{% url 'admin:timetable_department_add' %}">админке</a>.
+    {% if request.user.is_staff %}
+      Сначала добавьте хотя бы один факультет в <a href="{% url 'timetable:faculty_create' %}">настройках</a>.
+    {% else %}
+      Сначала попросите администратора добавить хотя бы один факультет в настройках.
+    {% endif %}
   </div>
 {% endif %}
 

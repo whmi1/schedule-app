@@ -11,7 +11,7 @@
     <h3 class="card-title">Занятия по расписанию</h3>
     <ul class="plain-list">
       {% for o in affected %}
-        <li>{{ o.lesson.start_time|time:"H:i" }}–{{ o.lesson.end_time|time:"H:i" }} {{ o.lesson.group }} — {{ o.lesson.department.name }}</li>
+        <li>{{ o.lesson.start_time|time:"H:i" }}–{{ o.lesson.end_time|time:"H:i" }} {{ o.lesson.group }} — {{ o.lesson.faculty.name }}</li>
       {% endfor %}
     </ul>
   </div>

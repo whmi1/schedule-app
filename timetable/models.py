@@ -89,8 +89,8 @@ class Semester(models.Model):
                 {"end_date": "Конец семестра не может быть раньше начала."})
 
 
-class Department(models.Model):
-    """Кафедра. У каждой — своя подписка, то есть отдельный цветной календарь на iPhone."""
+class Faculty(models.Model):
+    """Справочник факультетов, к которым привязываются занятия."""
 
     name = models.CharField("Название", max_length=200, unique=True)
     slug = models.SlugField(
@@ -101,8 +101,8 @@ class Department(models.Model):
     order = models.PositiveSmallIntegerField("Порядок", default=0)
 
     class Meta:
-        verbose_name = "Кафедра"
-        verbose_name_plural = "Кафедры"
+        verbose_name = "Факультет"
+        verbose_name_plural = "Факультеты"
         ordering = ["order", "name"]
 
     def __str__(self) -> str:
@@ -115,8 +115,8 @@ class Lesson(models.Model):
     semester = models.ForeignKey(
         Semester, on_delete=models.CASCADE, related_name="lessons", verbose_name="Семестр"
     )
-    department = models.ForeignKey(
-        Department, on_delete=models.PROTECT, related_name="lessons", verbose_name="Кафедра"
+    faculty = models.ForeignKey(
+        Faculty, on_delete=models.PROTECT, related_name="lessons", verbose_name="Факультет"
     )
     weekday = models.IntegerField("День недели", choices=Weekday.choices)
     start_time = models.TimeField("Начало")

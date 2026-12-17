@@ -11,8 +11,9 @@ class SettingsTests(LoggedInCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(
             response, f"webcal://testserver/feed/{token}/daily.ics")
-        self.assertContains(
-            response, f"https://testserver/feed/{token}/departments/it.ics".replace("https", "http"))
+        self.assertNotContains(response, "/departments/")
+        self.assertContains(response, "Подписка на общий календарь")
+        self.assertContains(response, "Все занятия всех факультетов")
 
     def test_update_notification_settings(self):
         # daily_enabled не передан — значит, чекбокс снят.

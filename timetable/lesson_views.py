@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from .forms import LessonForm
-from .models import Department, Lesson, Semester, Weekday
+from .models import Faculty, Lesson, Semester, Weekday
 
 
 def current_semester() -> Semester | None:
@@ -29,7 +29,7 @@ def lesson_list(request, semester_id: int | None = None):
     by_weekday = []
     if semester:
         lessons = list(
-            semester.lessons.select_related("department").order_by(
+            semester.lessons.select_related("faculty").order_by(
                 "weekday", "start_time", "week_type")
         )
         by_weekday = [
@@ -74,7 +74,7 @@ def lesson_create(request, semester_id: int):
             "form": form,
             "semester": semester,
             "title": "Новое занятие",
-            "no_departments": not Department.objects.exists(),
+            "no_faculties": not Faculty.objects.exists(),
         },
     )
 
@@ -100,7 +100,7 @@ def lesson_edit(request, pk: int):
 @login_required
 def lesson_delete(request, pk: int):
     lesson = get_object_or_404(
-        Lesson.objects.select_related("semester", "department"), pk=pk)
+        Lesson.objects.select_related("semester", "faculty"), pk=pk)
     if request.method == "POST":
         semester_id = lesson.semester_id
         lesson.delete()
